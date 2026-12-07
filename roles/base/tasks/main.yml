@@ -106,16 +106,13 @@
     group: "{{ user.group }}"
     mode: 0700
 
-- name: base | add ssh.public_keys to authorized_keys
-  ansible.builtin.lineinfile:
-    path: /home/{{ user.name }}/.ssh/authorized_keys
-    state: present
+- name: base | sync ssh.public_keys to authorized_keys
+  ansible.builtin.copy:
+    dest: "/home/{{ user.name }}/.ssh/authorized_keys"
+    content: "{{ ssh.public_keys | join('\n') }}\n"
     owner: "{{ user.name }}"
     group: "{{ user.group }}"
-    mode: 0600
-    line: "{{ item }}"
-  with_items:
-    - "{{ ssh.public_keys }}"
+    mode: "0600"
   when: ssh is defined and ssh.public_keys is defined
 
 - name: base | set hostname using systemd if inventory_hostname is not an IP
