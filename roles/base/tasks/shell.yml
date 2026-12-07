@@ -16,6 +16,7 @@
     owner: "{{ user.name }}"
     group: "{{ user.group }}"
     mode: 0755
+    force: true
   with_items:
     - ".bash_profile"
     - ".aliases"
@@ -28,10 +29,20 @@
     owner: root
     group: root
     mode: 0755
+    force: true
   with_items:
     - ".bash_profile"
     - ".aliases"
     - ".bashrc"
+  become: true
+
+- name: shell | remove legacy .emacs.d directories so ~/.config/emacs is used
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: absent
+  with_items:
+    - "/home/{{ user.name }}/.emacs.d"
+    - "/root/.emacs.d"
   become: true
 
 - name: shell | check state of ~/.config/emacs/themes for user
@@ -58,6 +69,7 @@
     owner: "{{ user.name }}"
     group: "{{ user.group }}"
     mode: 0644
+    force: true
   with_items:
     - "themes/afternoon-theme.el"
     - "init.el"
@@ -69,6 +81,7 @@
     owner: "root"
     group: "root"
     mode: 0644
+    force: true
   with_items:
     - "themes/afternoon-theme.el"
     - "init.el"
